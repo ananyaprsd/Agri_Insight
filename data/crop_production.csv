@@ -1,0 +1,7 @@
+state,district,year,crop,crop_type,production_tonnes
+Kerala,Alappuzha,2023,Rice,Foodgrain,120000
+Kerala,Kollam,2023,Banana,Horticulture,92000
+Kerala,Kozhikode,2023,Coconut,Horticulture,87000
+TamilNadu,Coimbatore,2023,Maize,Foodgrain,90000
+TamilNadu,Thanjavur,2023,Rice,Foodgrain,50000
+TamilNadu,Dindigul,2023,Millet,Foodgrain,60000

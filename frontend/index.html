@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AgriInsight - Smart Agriculture Data Chat</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f4fbff;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #005a88;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 60%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid #aaa;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 25px;
+      background-color: #005a88;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0072b1;
+    }
+
+    .result-container {
+      margin-top: 30px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 25px;
+      width: 70%;
+      text-align: left;
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    h2, h3 {
+      color: #005a88;
+      margin-top: 15px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      margin: 5px 0;
+    }
+
+    .source-link a {
+      color: #0077cc;
+      text-decoration: none;
+    }
+
+    .loading {
+      color: #0077cc;
+      font-style: italic;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌾 AgriInsight</h1>
+  <input id="queryInput" placeholder="Ask a question (e.g., Compare rainfall in Kerala and Tamil Nadu for the last 4 years)">
+  <button onclick="sendQuery()">Ask</button>
+
+  <div id="result" class="result-container"></div>
+
+  <script>
+    async function sendQuery() {
+      const query = document.getElementById('queryInput').value.trim();
+      const resultDiv = document.getElementById('result');
+
+      if (!query) {
+        resultDiv.innerHTML = "<p style='color:red;'>❗ Please type a question.</p>";
+        return;
+      }
+
+      resultDiv.innerHTML = "<p class='loading'>Fetching data... Please wait ⏳</p>";
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+
+        if (!response.ok) throw new Error(`Server error (${response.status})`);
+
+        const data = await response.json();
+
+        // Safety checks for missing data
+        const rainfall = data.rainfall_summary || [];
+        const crops = data.top_crops || {};
+        const sources = data.citations || [];
+
+        resultDiv.innerHTML = `
+          <h2>🌧️ Rainfall Summary</h2>
+          ${rainfall.length ? `
+            <table>
+              <tr><th>State</th><th>Avg Rainfall (mm/year)</th></tr>
+              ${rainfall.map(r => `
+                <tr><td>${r.state}</td><td>${r.avg_rainfall_mm}</td></tr>
+              `).join('')}
+            </table>` : `<p>No rainfall data available.</p>`}
+
+          <h3>🌾 Top Crops</h3>
+          ${Object.keys(crops).length ? 
+            Object.entries(crops).map(([state, list]) => `
+              <div><strong>${state}:</strong> ${list.map(c => c.crop).join(', ')}</div>
+            `).join('') 
+          : `<p>No crop data found.</p>`}
+
+          <h3>📚 Data Sources</h3>
+          ${sources.length ? `
+            <ul>
+              ${sources.map(c => `
+                <li class="source-link"><a href="${c.url}" target="_blank">${c.dataset_name}</a></li>
+              `).join('')}
+            </ul>` : `<p>No sources available.</p>`}
+        `;
+      } catch (err) {
+        resultDiv.innerHTML = `<p style="color:red;">❌ Could not connect to backend. Make sure FastAPI is running.<br><small>${err.message}</small></p>`;
+      }
+    }
+  </script>
+</body>
+</html>

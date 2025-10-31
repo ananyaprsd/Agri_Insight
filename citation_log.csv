@@ -1,0 +1,3 @@
+dataset_name,dataset_id,source_url,notes
+IMD Rainfall,IMD-Rainfall-State-wise,https://data.gov.in/dataset/imd-rainfall,Sample rainfall CSV included for demo
+Crop Production,AGR-Crop-Production-State-wise,https://data.gov.in/dataset/agr-crop-production,Sample crop production CSV included for demo
